@@ -85,14 +85,16 @@ def main():
     args = parser.parse_args()
 
     command = args.command or "watch"
+    basedir = args.directory.resolve()
+
     if command == "add":
         try:
             suite, dsc = args.add_pos[0], args.add_pos[args.add_pos.index("--") + 1]
-            build(args.directory, suite, dsc)
+            build(basedir, suite, dsc)
         except (ValueError, IndexError):
             print("Invalid 'add' command:", args.add_pos)
     elif command == "create":
-        create(args.directory, args.origin, args.suites, args.arches, args.sign_key)
-    elif command == "watch": watch(args.directory)
+        create(basedir, args.origin, args.suites, args.arches, args.sign_key)
+    elif command == "watch": watch(basedir)
 
 if __name__ == "__main__": main()
