@@ -1,2 +1,29 @@
-def watch(path):
-    print("watch:", path)
+import subprocess, time
+from pathlib import Path
+
+_INTERVAL = 15
+
+def process(basedir, changes):
+    print("* Processing", changes)
+    subprocess.run(["reprepro", "processincoming", "any", changes], cwd=basedir)
+    subprocess.run(["reprepro", "pull"], cwd=basedir)
+
+def watch(basedir):
+    incoming = basedir / "incoming"
+    print("* Watching", incoming)
+
+    prev = {}
+    while True:
+        sizes = {}
+
+        for path in incoming.glob("*.changes"):
+            try: sizes[path] = path.stat().st_size
+            except FileNotFoundError: pass
+
+        for path, size in sizes.items():
+            if prev.get(path) == size:
+                changes = path.relative_to(incoming)
+                process(basedir, changes)
+        prev = sizes
+
+        time.sleep(_INTERVAL)
