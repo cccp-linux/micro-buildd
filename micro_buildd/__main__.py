@@ -66,10 +66,15 @@ def main():
         help="comma-separated list of architectures (default: current arch)"
     )
     create_parser.add_argument(
-        "-k", "--sign-key", metavar="ID", default=None,
+        "-k", "--sign-key", metavar="key", default=None,
         help="GPG signing key (optional)"
     )
-    create_parser.epilog="""suite syntax:
+    create_parser.add_argument(
+        "-p", "--pull-from", metavar="name", default=None,
+        help="suite that all others will pull from (optional)"
+    )
+    create_parser.epilog="""\
+suite syntax:
   suite             same Suite and Codename (e.g. resolute)
   suite>codename    distinct Suite and Codename (e.g. unstable>sid, stable>trixie)
   debian            current Debian stable & unstable releases
@@ -94,7 +99,7 @@ def main():
         except (ValueError, IndexError):
             print("Invalid 'add' command:", args.add_pos)
     elif command == "create":
-        create(basedir, args.origin, args.suites, args.arches, args.sign_key)
+        create(basedir, args.origin, args.suites, args.arches, args.sign_key, args.pull_from)
     elif command == "watch": watch(basedir)
 
 if __name__ == "__main__": main()
