@@ -75,9 +75,7 @@ $chroot_mode = "unshare";
 
 my @ubuntu_distros = split(/\\n/, `ubuntu-distro-info --supported`);
 $unshare_mmdebstrap_extra_args = [
-    "*" => [ "--verbose",
-        "--include=aptitude,ca-certificates,eatmydata",
-    ],
+    "*" => [ "--verbose", ],
     map {{ $_ => [ "--components=main,universe" ] }} @ubuntu_distros,
 ];
 $unshare_mmdebstrap_keep_tarball = 1;
