@@ -5,7 +5,7 @@ _INTERVAL = 15
 
 def process(basedir, changes):
     print("* Processing", changes)
-    subprocess.run(["reprepro", "processincoming", "any", changes], cwd=basedir)
+    subprocess.run(["reprepro", "processincoming", "changes", changes], cwd=basedir)
     subprocess.run(["reprepro", "pull"], cwd=basedir)
 
 def watch(basedir):
