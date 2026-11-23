@@ -25,9 +25,9 @@ def parse_suites(value):
 def get_suite(): return check_output(["lsb_release", "-cs"], text=True).strip()
 
 def parse_arches(value):
-    arches = set()
+    arches = {} # using dict instead of set to preserve order
     for arch in value.split(","):
-        if arch: arches.add(arch)
+        if arch: arches[arch] = None
     return arches
 
 def get_arch(): return check_output(["dpkg", "--print-architecture"], text=True).strip()
