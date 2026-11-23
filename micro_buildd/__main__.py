@@ -18,8 +18,8 @@ def parse_suites(value):
     suites = []
     for item in value.split(","):
         if item:
-            suite, sep, codename = item.partition(">")
-            suites.append((suite, codename) if sep else (suite, suite))
+            suite, sep, code = item.partition(">")
+            suites.append((suite, code) if sep else (suite, suite))
     return tuple(dict.fromkeys(suites))
 
 def get_suite(): return check_output(["lsb_release", "-cs"], text=True).strip()
