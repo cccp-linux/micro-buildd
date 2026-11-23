@@ -50,11 +50,11 @@ def main():
         help="repository origin name (default: Deep Thought)"
     )
     create_parser.add_argument(
-        "-s", "--suites", type=parse_suites, metavar="suites", default=[get_suite()],
+        "-s", "--suites", type=parse_suites, metavar="suites", default=parse_suites(get_suite()),
         help="comma-separated list of suites (default: current suite)"
     )
     create_parser.add_argument(
-        "-a", "--arches", type=parse_arches, metavar="arches", default=[get_arch()],
+        "-a", "--arches", type=parse_arches, metavar="arches", default=parse_arches(get_arch()),
         help="comma-separated list of architectures (default: current arch)"
     )
     create_parser.add_argument(
