@@ -14,19 +14,12 @@ def stop(signal, _):
 signal.signal(signal.SIGINT, stop)
 signal.signal(signal.SIGTERM, stop)
 
-def raise_invalid(value):
-    raise argparse.ArgumentTypeError(f"invalid value '{value}'")
-
 def parse_suites(value):
     suites = []
     for item in value.split(","):
-        if not item: raise_invalid(value)
-
-        suite, sep, codename = item.partition(">")
-        if not sep: suites.append((suite, None))
-        elif not suite or not codename: raise_invalid(value)
-        else: suites.append((suite, codename))
-
+        if item:
+            suite, sep, codename = item.partition(">")
+            suites.append((suite, codename) if sep else (suite, suite))
     return tuple(dict.fromkeys(suites))
 
 def get_suite(): return check_output(["lsb_release", "-cs"], text=True).strip()
@@ -34,8 +27,7 @@ def get_suite(): return check_output(["lsb_release", "-cs"], text=True).strip()
 def parse_arches(value):
     arches = []
     for arch in value.split(","):
-        if not arch: raise_invalid(value)
-        arches.append(arch)
+        if arch: arches.append(arch)
     return tuple(dict.fromkeys(arches))
 
 def get_arch(): return check_output(["dpkg", "--print-architecture"], text=True).strip()
