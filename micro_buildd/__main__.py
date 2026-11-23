@@ -86,8 +86,8 @@ suite syntax:
 
     if command == "add":
         try:
-            suite, dsc = args.add_pos[0], args.add_pos[args.add_pos.index("--") + 1]
-            build(basedir, suite, dsc)
+            code, dsc = args.add_pos[0], args.add_pos[args.add_pos.index("--") + 1]
+            build(basedir, code, dsc)
         except (ValueError, IndexError):
             print("Invalid 'add' command:", args.add_pos)
     elif command == "create":
