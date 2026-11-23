@@ -69,7 +69,6 @@ def create_sbuild(basedir):
     (basedir / "sbuild" / "config.pl").write_text(f"""\
 # config.pl
 
-$build_dep_resolver = "aptitude";
 $build_environment = {{
     "CCACHE_DIR"        => "/build/ccache",
     "RUSTC_WRAPPER"     => "/usr/bin/sccache",
