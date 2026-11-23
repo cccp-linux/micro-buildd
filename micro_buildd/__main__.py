@@ -15,20 +15,20 @@ signal.signal(signal.SIGINT, stop)
 signal.signal(signal.SIGTERM, stop)
 
 def parse_suites(value):
-    suites = []
+    suites = {}
     for item in value.split(","):
         if item:
             suite, sep, code = item.partition(">")
-            suites.append((suite, code) if sep else (suite, suite))
-    return tuple(dict.fromkeys(suites))
+            suites[suite] = code if sep else suite
+    return suites
 
 def get_suite(): return check_output(["lsb_release", "-cs"], text=True).strip()
 
 def parse_arches(value):
-    arches = []
+    arches = set()
     for arch in value.split(","):
-        if arch: arches.append(arch)
-    return tuple(dict.fromkeys(arches))
+        if arch: arches.add(arch)
+    return arches
 
 def get_arch(): return check_output(["dpkg", "--print-architecture"], text=True).strip()
 
