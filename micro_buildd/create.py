@@ -66,7 +66,7 @@ Architectures: source
     else: pulls.touch()
 
 def create_sbuild(basedir):
-    (basedir / "sbuild/config.pl").write_text(f"""\
+    (basedir / ".config/sbuild/config.pl").write_text(f"""\
 # config.pl
 
 #$build_dep_resolver = "aptitude";
@@ -85,8 +85,8 @@ $unshare_mmdebstrap_keep_tarball = 1;
 
 def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     basedir.mkdir(parents=True, exist_ok=True)
-    for name in ["archive", "conf", "incoming", "sbuild", "temp"]:
-        (basedir / name).mkdir()
+    for name in ["archive", "conf", ".config/sbuild", "incoming", "temp"]:
+        (basedir / name).mkdir(parents=True)
 
     temp = suites
     suites = {}
