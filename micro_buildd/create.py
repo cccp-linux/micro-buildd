@@ -3,34 +3,27 @@ import sys
 from pathlib import Path
 from subprocess import check_output, run
 
-def get_names(name):
-    cmd = [name + "-distro-info", "--supported"]
+def get_distro_names(distro):
+    cmd = [distro + "-distro-info", "--supported"]
     codes = check_output(cmd, text=True).splitlines()
     names = check_output(cmd + ["--fullname"], text=True).splitlines()
     return dict(zip(codes, names))
 
-def get_debian_code(name):
-    return check_output(["debian-distro-info", "--" + name], text=True).strip()
+def get_debian_code(alias):
+    return check_output(["debian-distro-info", "--" + alias], text=True).strip()
 
-_DEBIAN_NAME = get_names("debian")
-_UBUNTU_NAME = get_names("ubuntu")
+def get_current_suite():
+    return check_output(["lsb_release", "-cs"], text=True).strip()
 
-_DEBIAN_SUITE = {
-    get_debian_code("stable"): "stable",
-    get_debian_code("testing"): "testing",
-    "sid": "unstable"
-}
-
-def get_suite(): return check_output(["lsb_release", "-cs"], text=True).strip()
-def get_arch(): return check_output(["dpkg", "--print-architecture"], text=True).strip()
+def get_current_arch():
+    return check_output(["dpkg", "--print-architecture"], text=True).strip()
 
 def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     micro_buildd = Path(sys.argv[0]).resolve()
 
     distros = basedir / "conf/distributions"
     with distros.open("w") as fp:
-        for suite, code in suites.items():
-            name = _DEBIAN_NAME.get(code, _UBUNTU_NAME.get(code, code.capitalize()))
+        for suite, (code, name) in suites.items():
             fp.write(f"""\
 Origin: {origin}
 Label: {origin} {code.capitalize()}
@@ -48,7 +41,7 @@ Log:
 
 def create_incoming(basedir, suites):
     incoming=[]
-    for suite, code in suites.items():
+    for suite, (code, name) in suites.items():
         if suite != code:
             incoming.extend([suite + '>' + code, code])
         else: incoming.append(code)
@@ -111,24 +104,32 @@ $unshare_mmdebstrap_keep_tarball = 1;
         (basedir / name).chmod(0o777)
 
 def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
-    if not suites: suites = { code: code for code in [get_suite()] }
-    if not arches: arches = { arch: arch for arch in [get_arch ()] }
+    if not suites: suites = { code: code for code in [get_current_suite()] }
+    if not arches: arches = { arch: arch for arch in [get_current_arch ()] }
 
     basedir.mkdir(parents=True, exist_ok=True)
     for name in ["archive", "conf", "incoming", "temp"]: (basedir / name).mkdir(exist_ok=True)
 
-    temp = suites
-    suites = {}
-    for suite, code in temp.items():
-        if suite == "debian" and code == "debian":
-            for code in reversed(_DEBIAN_NAME.keys()):
-                if code != "rc-buggy": suites[_DEBIAN_SUITE.get(code, code)] = code
-        elif suite == "ubuntu" and code == "ubuntu":
-            for code in reversed(_UBUNTU_NAME.keys()):
-                suites[code] = code
-        else: suites[suite] = code
+    temp = {}
+    for suite, code in suites.items():
 
-    pull_from = suites.get(pull_from, pull_from)
+        if suite == "debian" and code == "debian":
+            aliases = { get_debian_code("stable"): "stable",
+                get_debian_code("testing"): "testing", "sid": "unstable"
+            }
+            names = get_distro_names("debian")
+            for code, name in reversed(names.items()):
+                if code == "rc-buggy": continue
+                temp[aliases.get(code, code)] = (code, name)
+
+        elif suite == "ubuntu" and code == "ubuntu":
+            names = get_distro_names("ubuntu")
+            for code, name in reversed(names.items()): temp[code] = (code, name)
+
+        else: temp[suite] = (code, code.capitalize())
+
+    suites = temp
+    if pull_from in suites: pull_from = suites[pull_from][0]
 
     create_distros(basedir, origin, suites, arches, sign_key, pull_from)
     create_incoming(basedir, suites)
