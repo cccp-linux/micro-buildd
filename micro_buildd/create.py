@@ -66,27 +66,47 @@ Architectures: source
     else: pulls.touch()
 
 def create_sbuild(basedir):
+    (basedir / ".config/sbuild").mkdir(parents=True, exist_ok=True)
     (basedir / ".config/sbuild/config.pl").write_text(f"""\
 # config.pl
 
 #$build_dep_resolver = "aptitude";
+$build_environment = {{
+    "CCACHE_DIR"        => "/build/ccache",
+    "RUSTC_WRAPPER"     => "/usr/bin/sccache",
+    "SCCACHE_DIR"       => "/build/sccache",
+    "SCCACHE_BASEDIRS"  => "/build",
+    "SCCACHE_IDLE_TIMEOUT" => "0",
+}};
 $check_space = 0;
 $chroot_mode = "unshare";
 
+$path = "/usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games";
+
+$unshare_bind_mounts = [
+    {{ directory => "{basedir}/.cache/ccache", mountpoint => "/build/ccache" }},
+    {{ directory => "{basedir}/.cache/sccache", mountpoint => "/build/sccache" }},
+];
+
 my @ubuntu_distros = split(/\\n/, `ubuntu-distro-info --supported`);
 $unshare_mmdebstrap_extra_args = [
-    "*" => [ "--verbose", ],
+    "*" => [ "--verbose",
+        "--customize-hook=chroot \\$1 update-ccache-symlinks",
+        "--include=aptitude,ccache,sccache",
+    ],
     map {{ $_ => [ "--components=main,universe" ] }} @ubuntu_distros,
 ];
 $unshare_mmdebstrap_keep_tarball = 1;
 
 1;
 """)
+    for name in [".cache/ccache", ".cache/sccache"]:
+        (basedir / name).mkdir(parents=True, exist_ok=True)
+        (basedir / name).chmod(0o777)
 
 def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     basedir.mkdir(parents=True, exist_ok=True)
-    for name in ["archive", "conf", ".config/sbuild", "incoming", "temp"]:
-        (basedir / name).mkdir(parents=True)
+    for name in ["archive", "conf", "incoming", "temp"]: (basedir / name).mkdir(exist_ok=True)
 
     temp = suites
     suites = {}
