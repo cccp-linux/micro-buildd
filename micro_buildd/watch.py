@@ -15,6 +15,11 @@ def process(basedir, changes):
     run(["reprepro", "processincoming", "changes", changes], cwd=basedir)
     run(["reprepro", "pull"], cwd=basedir)
 
+    for subdir in build.glob("*/"):
+        code = subdir.name
+        for changes in subdir.glob("*.changes"):
+            run(["reprepro", "include", code, changes], cwd=basedir)
+
 def watch(basedir):
     incoming = basedir / "incoming"
     print("* Watching", incoming)
