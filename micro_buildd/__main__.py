@@ -13,7 +13,7 @@ def parse_suites(value):
     for item in value.split(","):
         if item:
             suite, sep, code = item.partition(":")
-            suites[suite] = code if sep else suite
+            suites[suite] = (code if sep else suite, None)
     return suites
 
 def parse_arches(value):

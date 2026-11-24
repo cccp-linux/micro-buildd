@@ -3,11 +3,17 @@ import sys
 from pathlib import Path
 from subprocess import check_output, run
 
-def get_distro_names(distro):
+def get_distro_data(distro):
     cmd = [distro + "-distro-info", "--supported"]
     codes = check_output(cmd, text=True).splitlines()
     names = check_output(cmd + ["--fullname"], text=True).splitlines()
-    return dict(zip(codes, names))
+    releases = check_output(cmd + ["--release"], text=True).splitlines()
+
+    data = {}
+    for code, name, release in zip(codes, names, releases):
+        vers = release.partition(" ")[0]
+        data[code] = (name, vers)
+    return data
 
 def get_debian_code(alias):
     return check_output(["debian-distro-info", "--" + alias], text=True).strip()
@@ -23,7 +29,7 @@ def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=Non
 
     distros = basedir / "conf/distributions"
     with distros.open("w") as fp:
-        for suite, (code, name) in suites.items():
+        for suite, (code, tag, name) in suites.items():
             fp.write(f"""\
 Origin: {origin}
 Label: {origin} {code.capitalize()}
@@ -35,13 +41,14 @@ Description: {origin} - {name}
 Log:
  --type=dsc {micro_buildd}
 """)
+            if tag: fp.write(f"Tag: {tag}\n");
             if sign_key: fp.write(f"SignWith: {sign_key}\n");
             if pull_from and pull_from != code: fp.write(f"Pull: from-{pull_from}\n")
             fp.write("\n")
 
 def create_incoming(basedir, suites):
     incoming=[]
-    for suite, (code, name) in suites.items():
+    for suite, (code, tag, name) in suites.items():
         if suite != code:
             incoming.extend([suite + '>' + code, code])
         else: incoming.append(code)
@@ -111,22 +118,24 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     for name in ["archive", "conf", "incoming", "temp"]: (basedir / name).mkdir(exist_ok=True)
 
     temp = {}
-    for suite, code in suites.items():
+    for suite, (code, tag) in suites.items():
 
-        if suite == "debian" and code == "debian":
+        if suite == "debian" and code == "debian" and tag is None:
             aliases = { get_debian_code("stable"): "stable",
                 get_debian_code("testing"): "testing", "sid": "unstable"
             }
-            names = get_distro_names("debian")
-            for code, name in reversed(names.items()):
+            data = get_distro_data("debian")
+            for code, (name, vers) in reversed(data.items()):
                 if code == "rc-buggy": continue
-                temp[aliases.get(code, code)] = (code, name)
+                tag = None if code == "sid" else f"~deb{vers}"
+                temp[aliases.get(code, code)] = (code, tag, name)
 
-        elif suite == "ubuntu" and code == "ubuntu":
-            names = get_distro_names("ubuntu")
-            for code, name in reversed(names.items()): temp[code] = (code, name)
+        elif suite == "ubuntu" and code == "ubuntu" and tag is None:
+            data = get_distro_data("ubuntu")
+            for code, (name, vers) in reversed(data.items()):
+                temp[code] = (code, f"~ubuntu{vers}", name)
 
-        else: temp[suite] = (code, code.capitalize())
+        else: temp[suite] = (code, tag, code.capitalize())
 
     suites = temp
     if pull_from in suites: pull_from = suites[pull_from][0]
@@ -134,7 +143,10 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     create_distros(basedir, origin, suites, arches, sign_key, pull_from)
     create_incoming(basedir, suites)
 
-    (basedir / "conf/options").write_text("outdir +b/archive\n")
+    (basedir / "conf/options").write_text("""\
+ignore unknownfield
+outdir +b/archive
+""")
     create_pulls(basedir, pull_from)
     create_sbuild(basedir)
 
