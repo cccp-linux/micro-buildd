@@ -1,7 +1,7 @@
-import shutil
-import subprocess, time
-
 from pathlib import Path
+from shutil import rmtree
+from subprocess import run
+from time import sleep
 
 _INTERVAL = 15
 
@@ -9,11 +9,11 @@ def process(basedir, changes):
     print("* Processing", changes)
 
     build = basedir / "build"
-    shutil.rmtree(build, ignore_errors=True)
+    rmtree(build, ignore_errors=True)
     build.mkdir()
 
-    subprocess.run(["reprepro", "processincoming", "changes", changes], cwd=basedir)
-    subprocess.run(["reprepro", "pull"], cwd=basedir)
+    run(["reprepro", "processincoming", "changes", changes], cwd=basedir)
+    run(["reprepro", "pull"], cwd=basedir)
 
 def watch(basedir):
     incoming = basedir / "incoming"
@@ -33,4 +33,4 @@ def watch(basedir):
                 process(basedir, changes)
         prev = sizes
 
-        time.sleep(_INTERVAL)
+        sleep(_INTERVAL)
