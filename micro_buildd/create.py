@@ -3,9 +3,6 @@ import sys
 from pathlib import Path
 from subprocess import check_output, run
 
-_DEBIAN_NAME = {}
-_UBUNTU_NAME = {}
-
 def get_names(name):
     cmd = [name + "-distro-info", "--supported"]
     codes = check_output(cmd, text=True).splitlines()
@@ -14,6 +11,15 @@ def get_names(name):
 
 def get_debian_code(name):
     return check_output(["debian-distro-info", "--" + name], text=True).strip()
+
+_DEBIAN_NAME = get_names("debian")
+_UBUNTU_NAME = get_names("ubuntu")
+
+_DEBIAN_SUITE = {
+    get_debian_code("stable"): "stable",
+    get_debian_code("testing"): "testing",
+    "sid": "unstable"
+}
 
 def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     micro_buildd = Path(sys.argv[0]).resolve()
@@ -104,16 +110,6 @@ $unshare_mmdebstrap_keep_tarball = 1;
 def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     basedir.mkdir(parents=True, exist_ok=True)
     for name in ["archive", "conf", "incoming", "temp"]: (basedir / name).mkdir(exist_ok=True)
-
-    global _DEBIAN_NAME, _UBUNTU_NAME
-    _DEBIAN_NAME = get_names("debian")
-    _UBUNTU_NAME = get_names("ubuntu")
-
-    _DEBIAN_SUITE = {
-        get_debian_code("stable"): "stable",
-        get_debian_code("testing"): "testing",
-        "sid": "unstable"
-    }
 
     temp = suites
     suites = {}

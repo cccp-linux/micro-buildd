@@ -3,10 +3,6 @@ import argparse, signal, sys
 from pathlib import Path
 from subprocess import check_output
 
-from .build  import build
-from .create import create
-from .watch  import watch
-
 def stop(signal, _):
     print("Received signal", signal, "- exiting");
     sys.exit(0)
@@ -85,13 +81,19 @@ suite syntax:
     basedir = args.directory.resolve()
 
     if command == "add":
+        from .build  import build
         try:
             code, dsc = args.add_pos[0], args.add_pos[args.add_pos.index("--") + 1]
             build(basedir, code, dsc)
         except (ValueError, IndexError):
             print("Invalid 'add' command:", args.add_pos)
+
     elif command == "create":
+        from .create import create
         create(basedir, args.origin, args.suites, args.arches, args.sign_key, args.pull_from)
-    elif command == "watch": watch(basedir)
+
+    elif command == "watch":
+        from .watch  import watch
+        watch(basedir)
 
 if __name__ == "__main__": main()
