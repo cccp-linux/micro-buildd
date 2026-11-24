@@ -18,7 +18,7 @@ def parse_suites(value):
     suites = {}
     for item in value.split(","):
         if item:
-            suite, sep, code = item.partition(">")
+            suite, sep, code = item.partition(":")
             suites[suite] = code if sep else suite
     return suites
 
@@ -68,7 +68,7 @@ def main():
     create_parser.epilog="""\
 suite syntax:
   suite             same Suite and Codename (e.g. resolute)
-  suite>codename    distinct Suite and Codename (e.g. unstable>sid, stable>trixie)
+  suite:codename    distinct Suite and Codename (e.g. unstable:sid, stable:trixie)
   debian            current Debian stable & unstable releases
   ubuntu            supported Ubuntu releases
 """
