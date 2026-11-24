@@ -1,7 +1,7 @@
 from debian.deb822 import Deb822
 
 def build(basedir, code, dsc):
-    distros = basedir / "conf" / "distributions"
+    distros = basedir / "conf/distributions"
     with open(distros) as fp:
         for p in Deb822.iter_paragraphs(fp):
             if p["Codename"] == code:

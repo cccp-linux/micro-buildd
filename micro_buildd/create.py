@@ -21,7 +21,7 @@ _UBUNTU_NAME = get_names("ubuntu")
 def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     micro_buildd = Path(sys.argv[0]).resolve()
 
-    distros = basedir / "conf" / "distributions"
+    distros = basedir / "conf/distributions"
     with distros.open("w") as fp:
         for suite, code in suites.items():
             name = _DEBIAN_NAME.get(code, _UBUNTU_NAME.get(code, code.capitalize()))
@@ -47,7 +47,7 @@ def create_incoming(basedir, suites):
             incoming.extend([suite + '>' + code, code])
         else: incoming.append(code)
 
-    (basedir / "conf" / "incoming").write_text(f"""\
+    (basedir / "conf/incoming").write_text(f"""\
 Name: changes
 IncomingDir: incoming
 TempDir: temp
@@ -57,7 +57,7 @@ Cleanup: on_deny on_error unused_buildinfo_files
 """)
 
 def create_pulls(basedir, pull_from):
-    pulls = basedir / "conf" / "pulls"
+    pulls = basedir / "conf/pulls"
     if pull_from: pulls.write_text(f"""\
 Name: from-{pull_from}
 From: {pull_from}
@@ -66,7 +66,7 @@ Architectures: source
     else: pulls.touch()
 
 def create_sbuild(basedir):
-    (basedir / "sbuild" / "config.pl").write_text(f"""\
+    (basedir / "sbuild/config.pl").write_text(f"""\
 # config.pl
 
 #$build_dep_resolver = "aptitude";
@@ -104,7 +104,7 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     create_distros(basedir, origin, suites, arches, sign_key, pull_from)
     create_incoming(basedir, suites)
 
-    (basedir / "conf" / "options").write_text("outdir +b/archive\n")
+    (basedir / "conf/options").write_text("outdir +b/archive\n")
     create_pulls(basedir, pull_from)
     create_sbuild(basedir)
 
