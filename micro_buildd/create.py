@@ -21,6 +21,9 @@ _DEBIAN_SUITE = {
     "sid": "unstable"
 }
 
+def get_suite(): return check_output(["lsb_release", "-cs"], text=True).strip()
+def get_arch(): return check_output(["dpkg", "--print-architecture"], text=True).strip()
+
 def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     micro_buildd = Path(sys.argv[0]).resolve()
 
@@ -33,7 +36,7 @@ Origin: {origin}
 Label: {origin} {code.capitalize()}
 Suite: {suite}
 Codename: {code}
-Architectures: {' '.join(arches)} source
+Architectures: source {' '.join(arches)}
 Components: main
 Description: {origin} - {name}
 Log:
@@ -108,6 +111,9 @@ $unshare_mmdebstrap_keep_tarball = 1;
         (basedir / name).chmod(0o777)
 
 def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
+    if not suites: suites = { code: code for code in [get_suite()] }
+    if not arches: arches = { arch: arch for arch in [get_arch ()] }
+
     basedir.mkdir(parents=True, exist_ok=True)
     for name in ["archive", "conf", "incoming", "temp"]: (basedir / name).mkdir(exist_ok=True)
 

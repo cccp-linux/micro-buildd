@@ -1,7 +1,5 @@
 import argparse, signal, sys
-
 from pathlib import Path
-from subprocess import check_output
 
 def stop(signal, _):
     print("Received signal", signal, "- exiting");
@@ -18,15 +16,11 @@ def parse_suites(value):
             suites[suite] = code if sep else suite
     return suites
 
-def get_suite(): return check_output(["lsb_release", "-cs"], text=True).strip()
-
 def parse_arches(value):
     arches = {} # using dict instead of set to preserve order
     for arch in value.split(","):
-        if arch: arches[arch] = None
+        if arch: arches[arch] = arch
     return arches
-
-def get_arch(): return check_output(["dpkg", "--print-architecture"], text=True).strip()
 
 def main():
     parser = argparse.ArgumentParser(description="Micro build daemon")
@@ -46,11 +40,11 @@ def main():
         help="repository origin name (default: Deep Thought)"
     )
     create_parser.add_argument(
-        "-s", "--suites", type=parse_suites, metavar="suites", default=parse_suites(get_suite()),
+        "-s", "--suites", type=parse_suites, metavar="suites", default=None,
         help="comma-separated list of suites (default: current suite)"
     )
     create_parser.add_argument(
-        "-a", "--arches", type=parse_arches, metavar="arches", default=parse_arches(get_arch()),
+        "-a", "--arches", type=parse_arches, metavar="arches", default=None,
         help="comma-separated list of architectures (default: current arch)"
     )
     create_parser.add_argument(
