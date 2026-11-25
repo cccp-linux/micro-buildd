@@ -8,6 +8,7 @@ def build(basedir, code, dsc):
         for p in Deb822.iter_paragraphs(fp):
             if p["Codename"] == code:
                 arches = [arch for arch in p["Architectures"].split() if arch != "source"]
+                tag = p.get("Tag")
                 break
 
     build = basedir / "build" / code
@@ -15,5 +16,10 @@ def build(basedir, code, dsc):
 
     path = basedir / "archive" / dsc
     for arch in arches:
+
+        cmd = ["sbuild", "--dist", code, "--arch", arch]
+        if tag: cmd += (["--append-to-version", tag])
+        cmd += [path]
+
         print("* Building:", code, arch, dsc)
-        run(["sbuild", "-d", code, "--arch", arch, path], env={**environ, "HOME": basedir}, cwd=build)
+        run(cmd, env={**environ, "HOME": basedir}, cwd=build)
