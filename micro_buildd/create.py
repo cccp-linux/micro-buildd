@@ -87,6 +87,8 @@ $build_environment = {{
 $check_space = 0;
 $chroot_mode = "unshare";
 
+$maintainer_name = 'micro-buildd <micro-buildd@noreply.me>';
+
 $path = "/usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games";
 $run_lintian = 0;
 
