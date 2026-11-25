@@ -17,7 +17,10 @@ def build(basedir, code, dsc):
     path = basedir / "archive" / dsc
     for i, arch in enumerate(arches):
         cmd = ["sbuild", "--dist", code, "--arch", arch]
-        if tag: cmd += (["--append-to-version", tag])
+
+        if tag: cmd += (["--append-to-version", tag,
+            "--starting-build-commands", "sed -i '1s/$/, binary-only=yes/' %p/debian/changelog"
+        ])
         cmd += ["--arch-all" if i == 0 else "--no-arch-all", "--arch-any"]
         cmd += [path]
 
