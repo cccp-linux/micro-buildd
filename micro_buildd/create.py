@@ -40,6 +40,7 @@ Components: main
 Description: {origin} - {name}
 Log:
  --type=dsc {micro_buildd}
+Tracking: minimal includelogs
 """)
             if tag: fp.write(f"Tag: {tag}\n");
             if sign_key: fp.write(f"SignWith: {sign_key}\n");
