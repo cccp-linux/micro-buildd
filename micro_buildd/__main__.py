@@ -45,7 +45,7 @@ def main():
         help="repository origin name (default: Deep Thought)"
     )
     create_parser.add_argument(
-        "-s", "--suites", type=parse_suites, metavar="suites", default=(None, {}),
+        "-s", "--suites", type=parse_suites, metavar="suites", default=None,
         help="comma-separated list of suites (default: current suite)"
     )
     create_parser.add_argument(

@@ -115,7 +115,7 @@ $unshare_mmdebstrap_keep_tarball = 1;
         (basedir / name).chmod(0o777)
 
 def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
-    if not suites: suites = { code: code for code in [get_current_suite()] }
+    if not suites: suites = { code: (code, None) for code in [get_current_suite()] }
     if not arches: arches = { arch: arch for arch in [get_current_arch ()] }
 
     basedir.mkdir(parents=True, exist_ok=True)
