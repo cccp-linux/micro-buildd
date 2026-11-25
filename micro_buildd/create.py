@@ -88,6 +88,7 @@ $check_space = 0;
 $chroot_mode = "unshare";
 
 $path = "/usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games";
+$run_lintian = 0;
 
 $unshare_bind_mounts = [
     {{ directory => "{basedir}/.cache/ccache", mountpoint => "/build/ccache" }},
