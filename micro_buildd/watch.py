@@ -18,8 +18,8 @@ def process(basedir, changes):
     for subdir in build.glob("*/"):
         code = subdir.name
         for changes in subdir.glob("*.changes"):
-            build = changes.with_suffix(".build")
-            if build.exists(): run(["changestool", changes, "add", build], cwd=basedir)
+            log = changes.with_suffix(".build")
+            if log.exists(): run(["changestool", changes, "add", log], cwd=basedir)
             run(["reprepro", "include", code, changes], cwd=basedir)
 
 def watch(basedir):
