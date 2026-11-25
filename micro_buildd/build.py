@@ -15,10 +15,10 @@ def build(basedir, code, dsc):
     build.mkdir(exist_ok=True)
 
     path = basedir / "archive" / dsc
-    for arch in arches:
-
+    for i, arch in enumerate(arches):
         cmd = ["sbuild", "--dist", code, "--arch", arch]
         if tag: cmd += (["--append-to-version", tag])
+        cmd += ["--arch-all" if i == 0 else "--no-arch-all", "--arch-any"]
         cmd += [path]
 
         print("* Building:", code, arch, dsc)
