@@ -12,7 +12,7 @@ def build(basedir, code, dsc):
                 break
 
     build = basedir / "build" / code
-    build.mkdir(exist_ok=True)
+    build.mkdir(exist_ok=True, parents=True)
 
     path = basedir / "archive" / dsc
     for i, arch in enumerate(arches):
