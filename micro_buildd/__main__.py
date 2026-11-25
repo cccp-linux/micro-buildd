@@ -10,10 +10,15 @@ signal.signal(signal.SIGTERM, stop)
 
 def parse_suites(value):
     suites = {}
-    for item in value.split(","):
-        if item:
-            suite, sep, code = item.partition(":")
-            suites[suite] = (code if sep else suite, None)
+    for suite in value.split(","):
+        if suite:
+            suite, sep, tag  = suite.partition("~")
+            tag = "~" + tag if sep else None
+
+            suite, sep, code = suite.partition(":")
+            code = code if sep else suite
+
+            suites[suite] = (code, tag)
     return suites
 
 def parse_arches(value):
@@ -40,7 +45,7 @@ def main():
         help="repository origin name (default: Deep Thought)"
     )
     create_parser.add_argument(
-        "-s", "--suites", type=parse_suites, metavar="suites", default=None,
+        "-s", "--suites", type=parse_suites, metavar="suites", default=(None, {}),
         help="comma-separated list of suites (default: current suite)"
     )
     create_parser.add_argument(
@@ -57,10 +62,15 @@ def main():
     )
     create_parser.epilog="""\
 suite syntax:
-  suite             same Suite and Codename (e.g. resolute)
-  suite:codename    distinct Suite and Codename (e.g. unstable:sid, stable:trixie)
-  debian            current Debian stable & unstable releases
-  ubuntu            supported Ubuntu releases
+  suite[~tag]           same Suite and Codename (e.g. resolute, noble~ubuntu22.04)
+  suite:codename[~tag]  distinct Suite and Codename (e.g. unstable:sid,
+                        stable:trixie~deb13)
+  debian                current Debian stable & unstable releases
+  ubuntu                supported Ubuntu releases
+
+tags:
+  tags are appended to binary package versions to avoid name collisions when
+  the same source package is uploaded to more than one suite
 """
 
     subparsers.add_parser("watch", help="watch repository for changes")
