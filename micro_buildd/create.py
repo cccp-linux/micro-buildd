@@ -1,6 +1,4 @@
-import sys
-
-from pathlib import Path
+from debian.deb822 import Deb822
 from subprocess import check_output, run
 
 def get_distro_data(distro):
@@ -25,57 +23,50 @@ def get_current_arch():
     return check_output(["dpkg", "--print-architecture"], text=True).strip()
 
 def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=None):
-    micro_buildd = Path(sys.argv[0]).resolve()
-
-    distros = basedir / "conf/distributions"
-    with distros.open("w") as fp:
-        for suite, (code, tag, name) in suites.items():
-            fp.write(f"""\
-Origin: {origin}
-Label: {origin} {code.capitalize()}
-Suite: {suite}
-Codename: {code}
-Architectures: source {' '.join(arches)}
-Components: main
-Description: {origin} - {name}
-Log:
- --type=dsc {micro_buildd}
-Tracking: minimal includelogs
-""")
-            if tag: fp.write(f"Tag: {tag}\n");
-            if sign_key: fp.write(f"SignWith: {sign_key}\n");
-            if pull_from and pull_from != code: fp.write(f"Pull: from-{pull_from}\n")
-            fp.write("\n")
+    paras = []
+    for suite, (code, tag, name) in suites.items():
+        para = Deb822()
+        para["Origin"     ] = origin
+        para["Label"      ] = origin + ' ' + code.capitalize()
+        para["Suite"      ] = suite
+        para["Codename"   ] = code
+        para["Architectures"] = "source " + ' '.join(arches.keys())
+        para["Components" ] = "main"
+        para["Description"] = origin + " - " + name
+        para["Tracking"   ] = "minimal includelogs"
+        if tag: para["Tag"] = tag
+        if sign_key: para["SignWith"] = sign_key
+        if pull_from and pull_from != code: para["Pull"] = "from-" + pull_from
+        paras.append(para)
+    (basedir / "conf/distributions").write_text('\n'.join(str(para) for para in paras))
 
 def create_incoming(basedir, suites):
-    incoming=[]
+    codes=[]
     for suite, (code, tag, name) in suites.items():
         if suite != code:
-            incoming.extend([suite + '>' + code, code])
-        else: incoming.append(code)
+            codes.extend([suite + '>' + code, code])
+        else: codes.append(code)
 
-    (basedir / "conf/incoming").write_text(f"""\
-Name: changes
-IncomingDir: incoming
-TempDir: temp
-Allow: {' '.join(incoming)}
-Options: multiple_distributions
-Cleanup: on_deny on_error unused_buildinfo_files
-""")
+    para = Deb822()
+    para["Name"   ] = "changes"
+    para["IncomingDir"] = "incoming"
+    para["TempDir"] = "temp"
+    para["Allow"  ] = ' '.join(codes)
+    para["Options"] = "multiple_distributions"
+    para["Cleanup"] = "on_deny on_error unused_buildinfo_files"
+    (basedir / "conf/incoming").write_text(str(para))
 
 def create_pulls(basedir, pull_from):
-    pulls = basedir / "conf/pulls"
-    if pull_from: pulls.write_text(f"""\
-Name: from-{pull_from}
-From: {pull_from}
-Architectures: source
-""")
-    else: pulls.touch()
+    para = Deb822()
+    if pull_from:
+        para["Name"] = "from-" + pull_from
+        para["From"] = pull_from
+        para["Architectures"] = "source"
+    (basedir / "conf/pulls").write_text(str(para))
 
 def create_sbuild(basedir):
     (basedir / ".config/sbuild").mkdir(parents=True, exist_ok=True)
-    (basedir / ".config/sbuild/config.pl").write_text(f"""\
-# config.pl
+    (basedir / ".config/sbuild/config.pl").write_text(f"""# config.pl
 
 #$build_dep_resolver = "aptitude";
 $build_environment = {{
@@ -120,12 +111,14 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     if not arches: arches = { arch: arch for arch in [get_current_arch ()] }
 
     basedir.mkdir(parents=True, exist_ok=True)
-    for name in ["archive", "conf", "incoming", "temp"]: (basedir / name).mkdir(exist_ok=True)
+    for name in ["archive", "conf", "db", "incoming", "temp"]: (basedir / name).mkdir(exist_ok=True)
 
     if sign_key:
         key = check_output(["gpg", "--export", "--armor", sign_key])
-        if key: (basedir / "archive/key.asc").write_bytes(key)
-        else: print("* Key not found:", sign_key)
+        if not key:
+            print("* Key not found:", sign_key)
+            sign_key = None
+        else: (basedir / "archive/key.asc").write_bytes(key)
 
     temp = {}
     for suite, (code, tag) in suites.items():
@@ -152,13 +145,15 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
 
     create_distros(basedir, origin, suites, arches, sign_key, pull_from)
     create_incoming(basedir, suites)
+    create_pulls(basedir, pull_from)
+    create_sbuild(basedir)
 
-    (basedir / "conf/options").write_text("""\
+    (basedir / "conf/options").write_text("""# options
+
 ignore unknownfield
 outdir +b/archive
 """)
-    create_pulls(basedir, pull_from)
-    create_sbuild(basedir)
+    (basedir / "db/failed").touch()
 
     run(["reprepro", "export"], cwd=basedir)
     run(["reprepro", "createsymlinks"], cwd=basedir)
