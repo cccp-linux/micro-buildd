@@ -1,8 +1,8 @@
 import argparse, signal, sys
 from pathlib import Path
 
-def stop(signal, _):
-    print("Received signal", signal, "- exiting");
+def stop(signum, _):
+    print("Received signal", signum, "- exiting");
     sys.exit(0)
 
 signal.signal(signal.SIGINT, stop)
