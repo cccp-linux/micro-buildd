@@ -121,6 +121,11 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     basedir.mkdir(parents=True, exist_ok=True)
     for name in ["archive", "conf", "incoming", "temp"]: (basedir / name).mkdir(exist_ok=True)
 
+    if sign_key:
+        key = check_output(["gpg", "--export", "--armor", sign_key])
+        if key: (basedir / "archive/key.asc").write_bytes(key)
+        else: print("* Key not found:", sign_key)
+
     temp = {}
     for suite, (code, tag) in suites.items():
 
