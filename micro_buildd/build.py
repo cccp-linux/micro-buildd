@@ -21,6 +21,7 @@ def build(basedir, code, dsc):
         if tag: cmd += (["--append-to-version", tag,
             "--starting-build-commands", "sed -i '1s/$/, binary-only=yes/' %p/debian/changelog"
         ])
+        cmd += ["--extra-repository", f"deb [signed-by=/archive/key.asc] file:///archive {code} main"]
         cmd += ["--arch-all" if i == 0 else "--no-arch-all", "--arch-any"]
         cmd += [path]
 

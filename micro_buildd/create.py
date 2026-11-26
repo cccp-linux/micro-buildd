@@ -96,6 +96,7 @@ $run_lintian = 0;
 $unshare_bind_mounts = [
     {{ directory => "{basedir}/.cache/ccache", mountpoint => "/build/ccache" }},
     {{ directory => "{basedir}/.cache/sccache", mountpoint => "/build/sccache" }},
+    {{ directory => "{basedir}/archive", mountpoint => "/archive" }},
 ];
 
 my @ubuntu_distros = split(/\\n/, `ubuntu-distro-info --supported`);
