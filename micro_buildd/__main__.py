@@ -65,7 +65,7 @@ suite syntax:
   suite[~tag]           same Suite and Codename (e.g. resolute, noble~ubuntu22.04)
   suite:codename[~tag]  distinct Suite and Codename (e.g. unstable:sid,
                         stable:trixie~deb13)
-  debian                current Debian stable & unstable releases
+  debian                current Debian stable, testing & unstable releases
   ubuntu                supported Ubuntu releases
 
 tags:
