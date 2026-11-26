@@ -75,8 +75,9 @@ tags:
 
     subparsers.add_parser("watch", help="watch repository for changes")
 
-    add_parser = subparsers.add_parser("add")
-    add_parser.add_argument("add_pos", nargs=argparse.REMAINDER)
+    for name in ["add", "replace", "remove"]:
+        subparser = subparsers.add_parser(name)
+        subparser.add_argument("pos", nargs=argparse.REMAINDER)
 
     ####################
     args = parser.parse_args()
@@ -84,13 +85,18 @@ tags:
     command = args.command or "watch"
     basedir = args.directory.resolve()
 
-    if command == "add":
-        from .build  import build
+    if command == "add" or command == "replace":
         try:
-            code, dsc = args.add_pos[0], args.add_pos[args.add_pos.index("--") + 1]
-            build(basedir, code, dsc)
+            code, kind, _, arch, *_ = args.pos
+            dsc = args.pos[args.pos.index("--") + 1]
         except (ValueError, IndexError):
-            print("Invalid 'add' command:", args.add_pos)
+            kind = None
+
+        if kind == "dsc" and arch == "source":
+            from .build  import build
+            build(basedir, code, dsc)
+
+        else: print("Invalid command:", command, args.pos)
 
     elif command == "create":
         from .create import create
