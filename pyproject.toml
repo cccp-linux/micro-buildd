@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "micro-buildd"
+dynamic = ["version"]
+description = "Micro-build Daemon"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["debian"]
+
+[project.scripts]
+micro-buildd = "micro_buildd.__main__:main"
+
+[tool.setuptools]
+packages = ["micro_buildd"]
+
+[tool.setuptools.dynamic]
+version = {attr = "micro_buildd.__version__"}
