@@ -71,7 +71,7 @@ def watch(basedir):
     build_all(basedir)
 
     incoming = basedir / "incoming"
-    print("* Watching", incoming)
+    print("* Watching:", incoming)
 
     prev = {}
     while True:
@@ -85,7 +85,7 @@ def watch(basedir):
             if prev.get(path) == size:
                 changes = path.relative_to(incoming)
 
-                print("* Processing", changes)
+                print("* Processing:", changes)
                 run(["reprepro", "processincoming", "changes", changes], cwd=basedir)
                 run(["reprepro", "pull"], cwd=basedir)
                 build_all(basedir)
