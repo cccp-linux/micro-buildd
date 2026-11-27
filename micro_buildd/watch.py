@@ -7,7 +7,7 @@ from time import sleep
 _INTERVAL = 15
 
 def build_one(basedir, code, tag, arch, dsc, build):
-    cmd = ["sbuild", "--dist", code]
+    cmd = ["sbuild", "-q", "-d", code]
     if tag: cmd += (["--append-to-version", tag,
         # this makes binary packages with a tag refer to the source package with no tag
         "--starting-build-commands", "sed -i '1s/$/, binary-only=yes/' %p/debian/changelog"
