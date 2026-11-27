@@ -1,6 +1,7 @@
 import argparse, signal, sys
 from pathlib import Path
 
+from . import __version__
 from .create import create
 from .watch  import watch
 
@@ -36,6 +37,7 @@ def main():
         "-d", "--directory", type=Path, metavar="path", default=Path.cwd(),
         help="repository path (default: current dir)"
     )
+    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s v{__version__}")
 
     ####################
     subparsers = parser.add_subparsers(dest="command")
