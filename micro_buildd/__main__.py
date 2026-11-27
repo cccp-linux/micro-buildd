@@ -1,6 +1,9 @@
 import argparse, signal, sys
 from pathlib import Path
 
+from .create import create
+from .watch  import watch
+
 def stop(signum, _):
     print("Received signal", signum, "- exiting");
     sys.exit(0)
@@ -35,7 +38,7 @@ def main():
     )
 
     ####################
-    subparsers = parser.add_subparsers(dest="command", metavar="{create, watch}")
+    subparsers = parser.add_subparsers(dest="command")
 
     create_parser = subparsers.add_parser("create", help="create repository structure",
         formatter_class=argparse.RawTextHelpFormatter
@@ -75,35 +78,15 @@ tags:
 
     subparsers.add_parser("watch", help="watch repository for changes")
 
-    for name in ["add", "replace", "remove"]:
-        subparser = subparsers.add_parser(name)
-        subparser.add_argument("pos", nargs=argparse.REMAINDER)
-
     ####################
     args = parser.parse_args()
 
     command = args.command or "watch"
     basedir = args.directory.resolve()
 
-    if command == "add" or command == "replace":
-        try:
-            code, kind, _, arch, *_ = args.pos
-            dsc = args.pos[args.pos.index("--") + 1]
-        except (ValueError, IndexError):
-            kind = None
-
-        if kind == "dsc" and arch == "source":
-            from .build  import build
-            build(basedir, code, dsc)
-
-        else: print("Invalid command:", command, args.pos)
-
-    elif command == "create":
-        from .create import create
+    if command == "create":
         create(basedir, args.origin, args.suites, args.arches, args.sign_key, args.pull_from)
-
     elif command == "watch":
-        from .watch  import watch
         watch(basedir)
 
 if __name__ == "__main__": main()
