@@ -25,22 +25,24 @@ def build_one(basedir, code, tag, arch, dsc, build):
 
 def build_needing(basedir, code, tag, failed):
     build = basedir / "build"
-    rmtree(build, ignore_errors=True)
-    build.mkdir()
 
     out = check_output(["reprepro", "build-needing", code, "any"], cwd=basedir, text=True)
     for line in out.splitlines():
         name, vers, dsc, arch = line.split()
         if (code, name, vers, arch) in failed:
             print("* Skipping:", code, arch, dsc)
-        else: build_one(basedir, code, tag, arch, dsc, build)
+            continue
 
-    for changes in build.glob("*.changes"):
-        log = changes.with_suffix(".build")
-        if log.exists(): run(["changestool", changes, "add", log], cwd=basedir)
+        rmtree(build, ignore_errors=True)
+        build.mkdir()
+        build_one(basedir, code, tag, arch, dsc, build)
 
-        print("* Including:", changes.name)
-        run(["reprepro", "include", code, changes], cwd=basedir)
+        for changes in build.glob("*.changes"):
+            log = changes.with_suffix(".build")
+            if log.exists(): run(["changestool", changes, "add", log], cwd=basedir)
+
+            print("* Including:", changes.name)
+            run(["reprepro", "include", code, changes], cwd=basedir)
 
     failed = set()
     out = check_output(["reprepro", "build-needing", code, "any"], cwd=basedir, text=True)
