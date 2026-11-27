@@ -1,6 +1,6 @@
 from debian.deb822 import Deb822
 from os import environ
-from shutil import rmtree
+from shutil import copy, rmtree
 from subprocess import check_output, run
 from time import sleep
 
@@ -46,6 +46,12 @@ def build_needing(basedir, code, tag, failed):
 
             print("* Including:", changes.name)
             run(["reprepro", "include", code, changes], cwd=basedir)
+
+        for temp in build.glob("*Z.build"): copy(temp, basedir / "archive/logs")
+
+        temps = sorted((basedir / "archive/logs").glob("*Z.build"),
+            key=lambda p: p.stat().st_mtime, reverse=True)
+        for temp in temps[100:]: temp.unlink()
 
     failed = set()
     out = check_output(["reprepro", "build-needing", code, "any"], cwd=basedir, text=True)
