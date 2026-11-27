@@ -1,0 +1,17 @@
+[Unit]
+Description=micro-buildd service for %f
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/micro-buildd -d %f watch
+StandardOutput=journal
+StandardError=journal
+Restart=always
+RestartSec=1s
+RestartSteps=5
+RestartMaxDelaySec=30s
+
+[Install]
+WantedBy=default.target
