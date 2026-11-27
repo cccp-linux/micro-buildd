@@ -1,0 +1,29 @@
+Source: micro-buildd
+Section: devel
+Maintainer: Dimitry Ishenko <dimitry.ishenko@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-sequence-python3,
+ pybuild-plugin-pyproject,
+ python3-all,
+ python3-debian,
+ python3-setuptools,
+Standards-Version: 4.7.4
+Vcs-Browser: https://github.com/cccp-linux/micro-buildd
+Vcs-Git: https://github.com/cccp-linux/micro-buildd.git
+
+Package: micro-buildd
+Architecture: all
+Depends:
+ ${misc:Depends},
+ ${python3:Depends},
+ distro-info,
+ dpkg-dev,
+ gpg,
+ lsb-release,
+ mmdebstrap,
+ reprepro,
+ sbuild,
+ uidmap,
+Description: Micro-build Daemon
+ Very basic auto-builder for Debian packages.
