@@ -1,5 +1,74 @@
-micro-buildd (0.1) UNRELEASED; urgency=medium
+micro-buildd (0.1) unstable; urgency=medium
 
-  * Initial release.
+  * Add Debian release workflow
+  * Update README
+  * Add LICENSE
+  * Prepare for 0.1 release
+  * Add Debian packaging
+  * Add pyproject.toml
+  * main: add version
+  * Add systemd user service
+  * watch: save the last 100 logs
+  * watch: rename the symlink log
+  * create: archive/logs
+  * watch: tweak
+  * watch: silence sbuild
+  * create: silence reprepro
+  * watch: db/failed => conf/failed
+  * watch: tweak
+  * watch: capture build logs for arch: all
+  * watch: publish changes after each build
+  * watch: use key when available
+  * watch: run once on start
+  * build: not used anymore
+  * main: remove unused commands
+  * watch: use build-needing
+  * create: tweak
+  * create: use deb822 to create files
+  * build: add self to the list of repos
+  * create: export sign key
+  * main: handle "replace" and "remove" commands
+  * main: fix message
+  * main: tweak
+  * build: might run before watch()
+  * watch: don't shadow build
+  * create: fix default suite handling
+  * watch: include logs
+  * build: link tagged binary packages to their source
+  * build: build Arch: all packages once
+  * main: enable suite tags
+  * build: append tag to package version
+  * create: add maintainer
+  * create: don't run lintian
+  * create: add support for tags
+  * create: refactor name and alias look-up
+  * main: move suite/arch detection into create
+  * create: refactor initialization
+  * watch: include built packages
+  * watch: refactor
+  * create: initialize lazily
+  * create: re-introduce ccache and sccache
+  * watch: (re)create build dir
+  * build: build packages using sbuild
+  * main: use : instead of > for suites
+  * create: move sbuild conf into .config
+  * Simplify paths
+  * create: remove eatmydata for now
+  * create: disable caching for now
+  * create: disable aptitude for now
+  * main: preserve arch order
+  * build: update stub
+  * main: suite => code
+  * create: implement most functions
+  * watch: any => changes
+  * main: use dict() and set()
+  * main: codename => code
+  * main: fix default suite and arch format
+  * main: simplify suite and arch parsing
+  * main: add --pull-from option
+  * Implement the watch() function
+  * main: resolve basedir
+  * Import existing project
+  * Initial commit
 
- -- Dimitry Ishenko <dimitry.ishenko@gmail.com>  Wed, 25 Nov 2026 16:59:01 -0500
+ -- Dimitry Ishenko <dimitry.ishenko@gmail.com>  Fri, 27 Nov 2026 16:59:46 -0500
