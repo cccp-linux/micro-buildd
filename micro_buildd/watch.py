@@ -14,7 +14,10 @@ def build_one(basedir, code, tag, arch, dsc, build):
     if arch == "all": cmd += ["--arch-all", "--no-arch-any"]
     else: cmd += ["--arch", arch, "--arch-any", "--no-arch-all"]
 
-    cmd += ["--extra-repository", f"deb [trusted=yes] file:///archive {code} main"]
+    key_file = basedir / "archive/key.asc"
+    trust = "signed-by=/archive/key.asc" if key_file.exists() else "trusted=yes"
+    cmd += ["--extra-repository", f"deb [{trust}] file:///archive {code} main"]
+
     cmd += [basedir / "archive" / dsc]
 
     print("* Building:", code, arch, dsc)
