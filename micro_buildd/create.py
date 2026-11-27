@@ -152,7 +152,6 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
 ignore unknownfield
 outdir +b/archive
 """)
-    (basedir / "db/failed").touch()
 
     run(["reprepro", "export"], cwd=basedir)
     run(["reprepro", "createsymlinks"], cwd=basedir)

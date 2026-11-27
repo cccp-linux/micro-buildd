@@ -55,7 +55,7 @@ def build_needing(basedir, code, tag, failed):
     return failed
 
 def build_all(basedir):
-    failed = basedir / "db/failed"
+    failed = basedir / "conf/failed"
     failed.touch()
     old_failed = set(tuple(line.split()) for line in failed.read_text().splitlines())
 
