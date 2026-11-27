@@ -151,6 +151,7 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
 
 ignore unknownfield
 outdir +b/archive
+silent
 """)
 
     run(["reprepro", "export"], cwd=basedir)
