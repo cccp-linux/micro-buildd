@@ -60,6 +60,8 @@ def build_all(basedir):
     failed.write_text("".join(" ".join(args) + '\n' for args in sorted(new_failed)))
 
 def watch(basedir):
+    build_all(basedir)
+
     incoming = basedir / "incoming"
     print("* Watching", incoming)
 
