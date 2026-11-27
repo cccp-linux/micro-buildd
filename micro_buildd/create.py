@@ -110,7 +110,8 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     if not arches: arches = { arch: arch for arch in [get_current_arch ()] }
 
     basedir.mkdir(parents=True, exist_ok=True)
-    for name in ["archive", "conf", "db", "incoming", "temp"]: (basedir / name).mkdir(exist_ok=True)
+    for name in ["archive", "archive/logs", "conf", "incoming", "temp"]:
+        (basedir / name).mkdir(exist_ok=True)
 
     if sign_key:
         key = check_output(["gpg", "--export", "--armor", sign_key])
