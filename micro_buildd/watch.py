@@ -39,6 +39,8 @@ def build_needing(basedir, code, tag, failed):
 
         for changes in build.glob("*.changes"):
             log = changes.with_suffix(".build")
+            if not log.exists() and (temp := next(build.glob("*.build"), None)):
+                temp.rename(log)
             if log.exists(): run(["changestool", changes, "add", log], cwd=basedir)
 
             print("* Including:", changes.name)
