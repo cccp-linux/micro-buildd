@@ -43,9 +43,8 @@ def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=Non
 def create_incoming(basedir, suites):
     codes=[]
     for suite, (code, tag, name) in suites.items():
-        if suite != code:
-            codes.extend([suite + '>' + code, code])
-        else: codes.append(code)
+        if suite == code: codes.append(code)
+        else: codes.extend([suite + '>' + code, code])
 
     para = Deb822()
     para["Name"   ] = "changes"
@@ -130,13 +129,13 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
             data = get_distro_data("debian")
             for code, (name, vers) in reversed(data.items()):
                 if code == "rc-buggy": continue
-                tag = None if code == "sid" else f"~deb{vers}"
+                tag = None if code == "sid" else ("~deb" + vers)
                 temp[aliases.get(code, code)] = (code, tag, name)
 
         elif suite == "ubuntu" and code == "ubuntu" and tag is None:
             data = get_distro_data("ubuntu")
             for code, (name, vers) in reversed(data.items()):
-                temp[code] = (code, f"~ubuntu{vers}", name)
+                temp[code] = (code, "~ubuntu" + vers, name)
 
         else: temp[suite] = (code, tag, code.capitalize())
 
