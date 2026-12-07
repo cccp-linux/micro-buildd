@@ -42,6 +42,14 @@ def expand_ubuntu():
         suites[code] = (code, "~ubuntu" + vers, name)
     return suites
 
+def export_key(basedir, sign_key):
+    key = check_output(["gpg", "--export", "--armor", sign_key])
+    if not key:
+        print("* Key not found:", sign_key)
+        return False
+    (basedir / "archive/key.asc").write_bytes(key)
+    return True
+
 def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     paras = []
     for suite, (code, tag, name) in suites.items():
@@ -133,12 +141,7 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     for name in ["archive", "archive/logs", "conf", "incoming", "temp"]:
         (basedir / name).mkdir(exist_ok=True)
 
-    if sign_key:
-        key = check_output(["gpg", "--export", "--armor", sign_key])
-        if not key:
-            print("* Key not found:", sign_key)
-            sign_key = None
-        else: (basedir / "archive/key.asc").write_bytes(key)
+    if sign_key and not export_key(basedir, sign_key): sign_key = None
 
     temp = {}
     for suite, (code, tag) in suites.items():
