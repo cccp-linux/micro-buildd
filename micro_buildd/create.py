@@ -129,17 +129,18 @@ $unshare_mmdebstrap_keep_tarball = 1;
 
 1;
 """)
-    for name in [".cache/ccache", ".cache/sccache"]:
-        (basedir / name).mkdir(parents=True, exist_ok=True)
-        (basedir / name).chmod(0o777)
 
 def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     if not suites: suites = { code: (code, None) for code in [get_current_suite()] }
     if not arches: arches = { arch: arch for arch in [get_current_arch ()] }
 
     basedir.mkdir(parents=True, exist_ok=True)
-    for name in ["archive", "archive/logs", "conf", "incoming", "temp"]:
-        (basedir / name).mkdir(exist_ok=True)
+    for name in ["archive/logs", "conf", "incoming", "temp"]:
+        (basedir / name).mkdir(parents=True, exist_ok=True)
+
+    for name in [".cache/ccache", ".cache/sccache"]:
+        (basedir / name).mkdir(parents=True, exist_ok=True)
+        (basedir / name).chmod(0o777)
 
     if sign_key and not export_key(basedir, sign_key): sign_key = None
 
