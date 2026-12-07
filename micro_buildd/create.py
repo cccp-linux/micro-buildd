@@ -22,6 +22,26 @@ def get_current_suite():
 def get_current_arch():
     return check_output(["dpkg", "--print-architecture"], text=True).strip()
 
+def expand_debian():
+    aliases = { get_debian_code("stable"): "stable",
+        get_debian_code("testing"): "testing", "sid": "unstable"
+    }
+    data = get_distro_data("debian")
+
+    suites = {}
+    for code, (name, vers) in reversed(data.items()):
+        if code == "rc-buggy": continue
+        tag = None if code == "sid" else ("~deb" + vers)
+        suites[aliases.get(code, code)] = (code, tag, name)
+    return suites
+
+def expand_ubuntu():
+    data = get_distro_data("ubuntu")
+    suites = {}
+    for code, (name, vers) in reversed(data.items()):
+        suites[code] = (code, "~ubuntu" + vers, name)
+    return suites
+
 def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     paras = []
     for suite, (code, tag, name) in suites.items():
@@ -122,21 +142,11 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
 
     temp = {}
     for suite, (code, tag) in suites.items():
-
         if suite == "debian" and code == "debian" and tag is None:
-            aliases = { get_debian_code("stable"): "stable",
-                get_debian_code("testing"): "testing", "sid": "unstable"
-            }
-            data = get_distro_data("debian")
-            for code, (name, vers) in reversed(data.items()):
-                if code == "rc-buggy": continue
-                tag = None if code == "sid" else ("~deb" + vers)
-                temp[aliases.get(code, code)] = (code, tag, name)
+            temp.update(expand_debian())
 
         elif suite == "ubuntu" and code == "ubuntu" and tag is None:
-            data = get_distro_data("ubuntu")
-            for code, (name, vers) in reversed(data.items()):
-                temp[code] = (code, "~ubuntu" + vers, name)
+            temp.update(expand_ubuntu())
 
         else: temp[suite] = (code, tag, code.capitalize())
 
