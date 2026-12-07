@@ -1,3 +1,16 @@
+micro-buildd (0.2) unstable; urgency=medium
+
+  * Prepare for 0.2 release
+  * main: add build command and make it the default
+  * d/control: add missing fields
+  * create: refactor dir creation
+  * create: refactor key export
+  * create: refactor suite expansion
+  * watch: use build.py
+  * Add build.py
+
+ -- Dimitry Ishenko <dimitry.ishenko@gmail.com>  Mon, 07 Dec 2026 17:33:19 -0500
+
 micro-buildd (0.1) unstable; urgency=medium
 
   * Add Debian release workflow
