@@ -48,7 +48,7 @@ def build_suite(basedir, code, tag, failed):
         if buildog.exists():
             if changes.exists():
                 run(["changestool", changes, "add", buildog], cwd=basedir)
-                print("* Including:", changes.name)
+                print("| Including:", changes.name)
                 run(["reprepro", "include", code, changes], cwd=basedir)
 
             buildog_full = buildog.stem + build_time.strftime("_%Y-%m-%dT%H:%M:%SZ.build")
@@ -74,3 +74,5 @@ def build(basedir):
     temps = sorted((basedir / "archive/logs").glob("*.build"),
         key=lambda p: p.stat().st_mtime, reverse=True)
     for temp in temps[100:]: temp.unlink()
+
+    print("* DONE")
