@@ -59,8 +59,8 @@ def build(basedir):
 
     with open(basedir / "conf/distributions") as fp:
         for para in Deb822.iter_paragraphs(fp):
-            code = para["Codename"]
-            build_suite(basedir, code, para.get("Tag"), old_failed)
+            code, tag = para["Codename"], para.get("Tag")
+            build_suite(basedir, code, tag, old_failed)
 
             for name, vers, _, arch in get_build_needing(basedir, code):
                 new_failed.add((code, name, vers, arch))
