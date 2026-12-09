@@ -106,6 +106,13 @@ $build_environment = {{
 $check_space = 0;
 $chroot_mode = "unshare";
 
+$external_commands = {{
+    "starting-build-commands" => [
+        # haxxor: Ubuntu phukt debhelper into creating .ddeb files, and reprepro barfs on them
+        ["sed", "-i", q@"s/'ddeb'/'deb'/"@, "/usr/share/perl5/Debian/Debhelper/Dh_Lib.pm"],
+    ],
+}};
+
 $maintainer_name = 'micro-buildd <micro-buildd@noreply.me>';
 
 $path = "/usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games";
