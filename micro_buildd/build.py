@@ -1,10 +1,11 @@
+from datetime import datetime, timezone
 from debian.deb822 import Deb822
 from os import environ
 from shutil import copy, rmtree
-from subprocess import check_output, run
+from subprocess import check_output, run, STDOUT
 
-def build_package(basedir, code, tag, arch, dsc):
-    cmd = ["sbuild", "-q", "-d", code]
+def build_package(basedir, code, tag, arch, dsc, buildog):
+    cmd = ["sbuild", "-n", "-d", code]
     if tag: cmd += (["--append-to-version", tag,
         # this makes binary packages with a tag refer to the source package with no tag
         "--starting-build-commands", "sed -i '1s/$/, binary-only=yes/' %p/debian/changelog"
@@ -19,8 +20,8 @@ def build_package(basedir, code, tag, arch, dsc):
     cmd += [basedir / "archive" / dsc]
 
     print("* Building:", code, arch, dsc)
-    buildir = basedir / "build"
-    run(cmd, env={**environ, "HOME": basedir}, cwd=buildir)
+    with buildog.open("w") as fp:
+        run(cmd, stdout=fp, stderr=STDOUT, env={**environ, "HOME": basedir}, cwd=buildog.parent)
 
 def get_build_needing(basedir, code):
     out = check_output(["reprepro", "build-needing", code, "any"], cwd=basedir, text=True)
@@ -37,18 +38,21 @@ def build_suite(basedir, code, tag, failed):
         rmtree(buildir, ignore_errors=True)
         buildir.mkdir()
 
-        build_package(basedir, code, tag, arch, dsc)
+        full = vers + tag if tag else vers
+        changes = buildir / f"{name}_{full}_{arch}.changes"
+        buildog = changes.with_suffix(".build")
 
-        for changes in buildir.glob("*.changes"):
-            log = changes.with_suffix(".build")
-            if not log.exists() and (temp := next(buildir.glob("*[!Z].build"), None)):
-                temp.rename(log)
-            if log.exists(): run(["changestool", changes, "add", log], cwd=basedir)
+        build_time = datetime.now(timezone.utc)
+        build_package(basedir, code, tag, arch, dsc, buildog)
 
-            print("* Including:", changes.name)
-            run(["reprepro", "include", code, changes], cwd=basedir)
+        if buildog.exists():
+            if changes.exists():
+                run(["changestool", changes, "add", buildog], cwd=basedir)
+                print("* Including:", changes.name)
+                run(["reprepro", "include", code, changes], cwd=basedir)
 
-        for temp in buildir.glob("*Z.build"): copy(temp, basedir / "archive/logs")
+            buildog_full = buildog.stem + build_time.strftime("_%Y-%m-%dT%H:%M:%SZ.build")
+            copy(buildog, basedir / "archive/logs" / buildog_full)
 
 def build(basedir):
     failed = basedir / "conf/failed"
