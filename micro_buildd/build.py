@@ -30,6 +30,7 @@ def get_build_needing(basedir, code):
 def build_suite(basedir, code, tag, failed):
     buildir = basedir / "build"
 
+    done = 0
     for name, vers, dsc, arch in get_build_needing(basedir, code):
         if (code, name, vers, arch) in failed:
             print("* Skipping:", code, arch, dsc)
@@ -44,6 +45,7 @@ def build_suite(basedir, code, tag, failed):
 
         build_time = datetime.now(timezone.utc)
         build_package(basedir, code, tag, arch, dsc, buildog)
+        done += 1
 
         if buildog.exists():
             if changes.exists():
@@ -54,6 +56,8 @@ def build_suite(basedir, code, tag, failed):
             buildog_full = buildog.stem + build_time.strftime("_%Y-%m-%dT%H:%M:%SZ.build")
             copy(buildog, basedir / "archive/logs" / buildog_full)
 
+    return done
+
 def build(basedir):
     failed = basedir / "conf/failed"
     failed.touch()
@@ -61,10 +65,11 @@ def build(basedir):
     old_failed = set(tuple(line.split()) for line in failed.read_text().splitlines())
     new_failed = set()
 
+    done = 0
     with open(basedir / "conf/distributions") as fp:
         for para in Deb822.iter_paragraphs(fp):
             code, tag = para["Codename"], para.get("Tag")
-            build_suite(basedir, code, tag, old_failed)
+            done += build_suite(basedir, code, tag, old_failed)
 
             for name, vers, _, arch in get_build_needing(basedir, code):
                 new_failed.add((code, name, vers, arch))
@@ -75,4 +80,4 @@ def build(basedir):
         key=lambda p: p.stat().st_mtime, reverse=True)
     for temp in temps[100:]: temp.unlink()
 
-    print("* DONE")
+    if done: print("* DONE")
