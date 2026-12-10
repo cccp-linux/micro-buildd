@@ -110,6 +110,8 @@ $external_commands = {{
     "starting-build-commands" => [
         # haxxor: Ubuntu phukt debhelper into creating .ddeb files, and reprepro barfs on them
         ["sed", "-i", q@"s/'ddeb'/'deb'/"@, "/usr/share/perl5/Debian/Debhelper/Dh_Lib.pm"],
+        # haxxor: older dpkg puts '-' into .changes when 'Priority:' is missing, and makes reprepro choke
+        ["perl", "-00pi", "-e", q@'s/$/Priority: optional\\n/ if $. < 2 && !/^Priority:/m'@, "%p/debian/control"],
     ],
 }};
 
