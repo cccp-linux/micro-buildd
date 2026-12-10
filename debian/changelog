@@ -1,3 +1,16 @@
+micro-buildd (0.3) unstable; urgency=medium
+
+  * Prepare for 0.3 release
+  * watch: announce new watch cycle
+  * build: print DONE when something was done
+  * create: fix for older dpkg
+  * build: cosmetics
+  * create: fix for Ubuntu suites
+  * build: fix log names
+  * build: tweak
+
+ -- Dimitry Ishenko <dimitry.ishenko@gmail.com>  Thu, 10 Dec 2026 10:13:04 -0500
+
 micro-buildd (0.2) unstable; urgency=medium
 
   * Prepare for 0.2 release
