@@ -6,9 +6,9 @@ from .build import build
 _INTERVAL = 15
 
 def watch(basedir):
-    build(basedir)
-
     incoming = basedir / "incoming"
+
+    build(basedir)
     print("* Watching:", incoming)
 
     prev = {}
@@ -26,7 +26,9 @@ def watch(basedir):
                 print("* Processing:", changes)
                 run(["reprepro", "processincoming", "changes", changes], cwd=basedir)
                 run(["reprepro", "pull"], cwd=basedir)
+
                 build(basedir)
+                print("* Watching:", incoming)
 
         prev = sizes
         sleep(_INTERVAL)
