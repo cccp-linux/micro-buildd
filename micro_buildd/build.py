@@ -2,9 +2,9 @@ from datetime import datetime, timezone
 from debian.deb822 import Deb822
 from os import environ
 from shutil import copy, rmtree
-from subprocess import check_output, run, STDOUT
+from subprocess import check_output, PIPE, Popen, run, STDOUT
 
-def build_package(basedir, code, tag, arch, dsc, buildog):
+def build_package(basedir, code, tag, arch, dsc, buildog, progress):
     cmd = ["sbuild", "-n", "-d", code]
     if tag: cmd += (["--append-to-version", tag,
         # this makes binary packages with a tag refer to the source package with no tag
@@ -21,13 +21,18 @@ def build_package(basedir, code, tag, arch, dsc, buildog):
 
     print("* Building:", code, arch, dsc)
     with buildog.open("w") as fp:
-        run(cmd, stdout=fp, stderr=STDOUT, env={**environ, "HOME": basedir}, cwd=buildog.parent)
+        env = {**environ, "HOME": basedir}
+        with Popen(cmd, stdout=PIPE, stderr=STDOUT, env=env, cwd=buildog.parent, text=True) as proc:
+            for line in proc.stdout:
+                fp.write(line)
+                if progress: print(line, end="")
+            proc.wait()
 
 def get_build_needing(basedir, code):
     out = check_output(["reprepro", "build-needing", code, "any"], cwd=basedir, text=True)
     return [line.split() for line in out.splitlines()]
 
-def build_suite(basedir, code, tag, failed):
+def build_suite(basedir, code, tag, failed, progress):
     buildir = basedir / "build"
 
     done = 0
@@ -44,7 +49,7 @@ def build_suite(basedir, code, tag, failed):
         buildog = changes.with_suffix(".build")
 
         build_time = datetime.now(timezone.utc)
-        build_package(basedir, code, tag, arch, dsc, buildog)
+        build_package(basedir, code, tag, arch, dsc, buildog, progress)
         done += 1
 
         if buildog.exists():
@@ -58,7 +63,7 @@ def build_suite(basedir, code, tag, failed):
 
     return done
 
-def build(basedir):
+def build(basedir, progress):
     failed = basedir / "conf/failed"
     failed.touch()
 
@@ -69,7 +74,7 @@ def build(basedir):
     with open(basedir / "conf/distributions") as fp:
         for para in Deb822.iter_paragraphs(fp):
             code, tag = para["Codename"], para.get("Tag")
-            done += build_suite(basedir, code, tag, old_failed)
+            done += build_suite(basedir, code, tag, old_failed, progress)
 
             for name, vers, _, arch in get_build_needing(basedir, code):
                 new_failed.add((code, name, vers, arch))
