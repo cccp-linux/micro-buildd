@@ -5,10 +5,10 @@ from .build import build
 
 _INTERVAL = 15
 
-def watch(basedir):
+def watch(basedir, once = False):
     incoming = basedir / "incoming"
 
-    build(basedir)
+    if not build(basedir) and once: return
     print("* Watching:", incoming)
 
     prev = {}
@@ -27,7 +27,7 @@ def watch(basedir):
                 run(["reprepro", "processincoming", "changes", changes], cwd=basedir)
                 run(["reprepro", "pull"], cwd=basedir)
 
-                build(basedir)
+                if not build(basedir) and once: return
                 print("* Watching:", incoming)
 
         prev = sizes
