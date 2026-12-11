@@ -79,18 +79,23 @@ tags:
   the same source package is uploaded to more than one suite
 """
 
-    subparsers.add_parser("build", help="build packages that need building")
-    subparsers.add_parser("watch", help="watch repository for changes and build packages")
+    ####################
+    watch_parser = subparsers.add_parser(
+        "watch", help="watch repository for changes and build packages"
+    )
+    watch_parser.add_argument(
+        "-o", "--once", action="store_true", default=False,
+        help="exit when nothing more to be done"
+    )
 
     ####################
     args = parser.parse_args()
 
-    command = args.command or "build"
     basedir = args.directory.resolve()
-
-    if command == "create":
+    if args.command == "create":
         create(basedir, args.origin, args.suites, args.arches, args.sign_key, args.pull_from)
-    elif command == "build": build(basedir)
-    elif command == "watch": watch(basedir)
+    elif args.command == "watch":
+        watch(basedir, args.once)
+    elif not args.command: watch(basedir)
 
 if __name__ == "__main__": main()
