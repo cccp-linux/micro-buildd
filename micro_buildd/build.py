@@ -81,3 +81,4 @@ def build(basedir):
     for temp in temps[100:]: temp.unlink()
 
     if done: print("* DONE")
+    return done
