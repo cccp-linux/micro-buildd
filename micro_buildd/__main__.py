@@ -84,6 +84,10 @@ tags:
         "watch", help="watch repository for changes and build packages"
     )
     watch_parser.add_argument(
+        "-p", "--progress", action="store_true", default=False,
+        help="show build progress"
+    )
+    watch_parser.add_argument(
         "-o", "--once", action="store_true", default=False,
         help="exit when nothing more to be done"
     )
@@ -95,7 +99,7 @@ tags:
     if args.command == "create":
         create(basedir, args.origin, args.suites, args.arches, args.sign_key, args.pull_from)
     elif args.command == "watch":
-        watch(basedir, args.once)
+        watch(basedir, args.progress, args.once)
     elif not args.command: watch(basedir)
 
 if __name__ == "__main__": main()
