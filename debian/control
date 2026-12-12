@@ -27,5 +27,8 @@ Depends:
  reprepro,
  sbuild,
  uidmap,
+Recommends:
+ debian-archive-keyring,
+ ubuntu-keyring,
 Description: Micro-build Daemon
  Very basic auto-builder for Debian packages.
