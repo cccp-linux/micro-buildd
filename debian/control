@@ -30,5 +30,7 @@ Depends:
 Recommends:
  debian-archive-keyring,
  ubuntu-keyring,
+Suggests:
+ qemu-user-static | qemu-user-binfmt,
 Description: Micro-build Daemon
  Very basic auto-builder for Debian packages.
