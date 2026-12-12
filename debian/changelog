@@ -1,3 +1,10 @@
+micro-buildd (0.6) unstable; urgency=medium
+
+  * Prepare for 0.6 release
+  * Use XDG_CONFIG_HOME and XDG_CACHE_HOME
+
+ -- Dimitry Ishenko <dimitry.ishenko@gmail.com>  Sat, 12 Dec 2026 12:53:30 -0500
+
 micro-buildd (0.5) unstable; urgency=medium
 
   * Prepare for 0.5 release
