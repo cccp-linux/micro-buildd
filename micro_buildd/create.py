@@ -92,8 +92,7 @@ def create_pulls(basedir, pull_from):
     (basedir / "conf/pulls").write_text(str(para))
 
 def create_sbuild(basedir):
-    (basedir / ".config/sbuild").mkdir(parents=True, exist_ok=True)
-    (basedir / ".config/sbuild/config.pl").write_text(f"""# config.pl
+    (basedir / "conf/sbuild/config.pl").write_text(f"""# config.pl
 
 #$build_dep_resolver = "aptitude";
 $build_environment = {{
@@ -121,8 +120,8 @@ $path = "/usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin
 $run_lintian = 0;
 
 $unshare_bind_mounts = [
-    {{ directory => "{basedir}/.cache/ccache", mountpoint => "/build/ccache" }},
-    {{ directory => "{basedir}/.cache/sccache", mountpoint => "/build/sccache" }},
+    {{ directory => "{basedir}/cache/ccache", mountpoint => "/build/ccache" }},
+    {{ directory => "{basedir}/cache/sccache", mountpoint => "/build/sccache" }},
     {{ directory => "{basedir}/archive", mountpoint => "/archive" }},
 ];
 
@@ -144,10 +143,10 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     if not arches: arches = { arch: arch for arch in [get_current_arch ()] }
 
     basedir.mkdir(parents=True, exist_ok=True)
-    for name in ["archive/logs", "conf", "incoming", "temp"]:
+    for name in ["archive/logs", "conf/sbuild", "incoming", "temp"]:
         (basedir / name).mkdir(parents=True, exist_ok=True)
 
-    for name in [".cache/ccache", ".cache/sccache"]:
+    for name in ["cache/ccache", "cache/sccache"]:
         (basedir / name).mkdir(parents=True, exist_ok=True)
         (basedir / name).chmod(0o777)
 

@@ -21,7 +21,7 @@ def build_package(basedir, code, tag, arch, dsc, buildog, progress):
 
     print("* Building:", code, arch, dsc)
     with buildog.open("w") as fp:
-        env = {**environ, "HOME": basedir}
+        env = {**environ, "XDG_CONFIG_HOME": basedir / "conf", "XDG_CACHE_HOME": basedir / "cache"}
         with Popen(cmd, stdout=PIPE, stderr=STDOUT, env=env, cwd=buildog.parent, text=True) as proc:
             for line in proc.stdout:
                 fp.write(line)
