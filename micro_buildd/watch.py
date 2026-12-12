@@ -8,7 +8,7 @@ _INTERVAL = 15
 def watch(basedir, progress = False, once = False):
     incoming = basedir / "incoming"
 
-    if not build(basedir, progress) and once: return
+    build(basedir, progress)
     print("* Watching:", incoming)
 
     prev = {}
@@ -19,6 +19,8 @@ def watch(basedir, progress = False, once = False):
             try: sizes[path] = path.stat().st_size
             except FileNotFoundError: pass
 
+        if once and not sizes: break
+
         for path, size in sizes.items():
             if prev.get(path) == size:
                 changes = path.relative_to(incoming)
@@ -27,7 +29,7 @@ def watch(basedir, progress = False, once = False):
                 run(["reprepro", "processincoming", "changes", changes], cwd=basedir)
                 run(["reprepro", "pull"], cwd=basedir)
 
-                if not build(basedir, progress) and once: return
+                build(basedir, progress)
                 print("* Watching:", incoming)
 
         prev = sizes
