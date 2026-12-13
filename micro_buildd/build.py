@@ -14,11 +14,10 @@ def build_package(basedir, code, tag, arch, dsc, buildir, progress):
     if arch == "all": cmd += ["--arch-all", "--no-arch-any"]
     else: cmd += ["--arch", arch, "--arch-any", "--no-arch-all"]
 
-    key_file = basedir / "archive/key.asc"
+    key_file = basedir / "key.asc"
     trust = "signed-by=/archive/key.asc" if key_file.exists() else "trusted=yes"
     cmd += ["--extra-repository", f"deb [{trust}] file:///archive {code} main"]
-
-    cmd += [basedir / "archive" / dsc]
+    cmd += [basedir / dsc]
 
     print("* Building:", code, arch, dsc)
     buildog = buildir / f"{Path(dsc).stem}{tag}_{arch}.build"
@@ -60,7 +59,7 @@ def build_suite(basedir, code, tag, failed, progress):
                 run(["reprepro", "include", code, changes], cwd=basedir)
 
             buildog_full = buildog.stem + build_time.strftime("_%Y-%m-%dT%H:%M:%SZ.build")
-            copy(buildog, basedir / "archive/logs" / buildog_full)
+            copy(buildog, basedir / "logs" / buildog_full)
 
     return done
 
@@ -82,7 +81,7 @@ def build(basedir, progress):
 
     failed.write_text("".join(" ".join(args) + '\n' for args in sorted(new_failed)))
 
-    temps = sorted((basedir / "archive/logs").glob("*.build"),
+    temps = sorted((basedir / "logs").glob("*.build"),
         key=lambda p: p.stat().st_mtime, reverse=True)
     for temp in temps[100:]: temp.unlink()
 

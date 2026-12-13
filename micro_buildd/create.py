@@ -47,7 +47,7 @@ def export_key(basedir, sign_key):
     if not key:
         print("* Key not found:", sign_key)
         return False
-    (basedir / "archive/key.asc").write_bytes(key)
+    (basedir / "key.asc").write_bytes(key)
     return True
 
 def create_distros(basedir, origin, suites, arches, sign_key=None, pull_from=None):
@@ -122,7 +122,7 @@ $run_lintian = 0;
 $unshare_bind_mounts = [
     {{ directory => "{basedir}/cache/ccache", mountpoint => "/build/ccache" }},
     {{ directory => "{basedir}/cache/sccache", mountpoint => "/build/sccache" }},
-    {{ directory => "{basedir}/archive", mountpoint => "/archive" }},
+    {{ directory => "{basedir}", mountpoint => "/archive" }},
 ];
 
 my @ubuntu_distros = split(/\\n/, `ubuntu-distro-info --supported`);
@@ -143,7 +143,7 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     if not arches: arches = { arch: arch for arch in [get_current_arch ()] }
 
     basedir.mkdir(parents=True, exist_ok=True)
-    for name in ["archive/logs", "conf/sbuild", "incoming", "temp"]:
+    for name in ["conf/sbuild", "incoming", "logs", "temp"]:
         (basedir / name).mkdir(parents=True, exist_ok=True)
 
     for name in ["cache/ccache", "cache/sccache"]:
@@ -171,9 +171,7 @@ def create(basedir, origin, suites, arches, sign_key=None, pull_from=None):
     create_sbuild(basedir)
 
     (basedir / "conf/options").write_text("""# options
-
 ignore unknownfield
-outdir +b/archive
 silent
 """)
 
