@@ -44,8 +44,7 @@ def build_suite(basedir, code, tag, failed, progress):
         rmtree(buildir, ignore_errors=True)
         buildir.mkdir()
 
-        full = vers + tag if tag else vers
-        changes = buildir / f"{name}_{full}_{arch}.changes"
+        changes = buildir / f"{name}_{vers}{tag}_{arch}.changes"
         buildog = changes.with_suffix(".build")
 
         build_time = datetime.now(timezone.utc)
@@ -73,7 +72,7 @@ def build(basedir, progress):
     done = 0
     with open(basedir / "conf/distributions") as fp:
         for para in Deb822.iter_paragraphs(fp):
-            code, tag = para["Codename"], para.get("Tag")
+            code, tag = para["Codename"], para.get("Tag", "")
             done += build_suite(basedir, code, tag, old_failed, progress)
 
             for name, vers, _, arch in get_build_needing(basedir, code):
