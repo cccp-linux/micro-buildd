@@ -21,12 +21,12 @@ def build_package(basedir, code, tag, arch, dsc, buildir, progress):
 
     print("* Building:", code, arch, dsc)
     buildog = buildir / f"{Path(dsc).stem}{tag}_{arch}.build"
-    with buildog.open("w") as fp:
+    with buildog.open("w", buffering=1) as fp:
         env = {**environ, "XDG_CONFIG_HOME": basedir / "conf", "XDG_CACHE_HOME": basedir / "cache"}
         with Popen(cmd, stdout=PIPE, stderr=STDOUT, env=env, cwd=buildog.parent, text=True) as proc:
             for line in proc.stdout:
-                fp.write(line)
-                if progress: print(line, end="")
+                fp.write(line) # line-buffered above
+                if progress: print(line, end="", flush=True)
             proc.wait()
 
     return buildog
