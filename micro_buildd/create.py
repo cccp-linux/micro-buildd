@@ -96,9 +96,9 @@ def create_sbuild(basedir):
 
 #$build_dep_resolver = "aptitude";
 $build_environment = {{
-    "CCACHE_DIR"        => "/build/ccache",
+    "CCACHE_DIR"        => "/archive/cache/ccache",
     "RUSTC_WRAPPER"     => "/usr/bin/sccache",
-    "SCCACHE_DIR"       => "/build/sccache",
+    "SCCACHE_DIR"       => "/archive/cache/sccache",
     "SCCACHE_BASEDIRS"  => "/build",
     "SCCACHE_IDLE_TIMEOUT" => "0",
 }};
@@ -120,8 +120,6 @@ $path = "/usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin
 $run_lintian = 0;
 
 $unshare_bind_mounts = [
-    {{ directory => "{basedir}/cache/ccache", mountpoint => "/build/ccache" }},
-    {{ directory => "{basedir}/cache/sccache", mountpoint => "/build/sccache" }},
     {{ directory => "{basedir}", mountpoint => "/archive" }},
 ];
 
