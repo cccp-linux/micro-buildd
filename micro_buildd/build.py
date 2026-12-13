@@ -1,10 +1,11 @@
 from datetime import datetime, timezone
 from debian.deb822 import Deb822
+from pathlib import Path
 from os import environ
 from shutil import copy, rmtree
 from subprocess import check_output, PIPE, Popen, run, STDOUT
 
-def build_package(basedir, code, tag, arch, dsc, buildog, progress):
+def build_package(basedir, code, tag, arch, dsc, buildir, progress):
     cmd = ["sbuild", "-n", "-d", code]
     if tag: cmd += (["--append-to-version", tag,
         # this makes binary packages with a tag refer to the source package with no tag
@@ -20,6 +21,7 @@ def build_package(basedir, code, tag, arch, dsc, buildog, progress):
     cmd += [basedir / "archive" / dsc]
 
     print("* Building:", code, arch, dsc)
+    buildog = buildir / f"{Path(dsc).stem}{tag}_{arch}.build"
     with buildog.open("w") as fp:
         env = {**environ, "XDG_CONFIG_HOME": basedir / "conf", "XDG_CACHE_HOME": basedir / "cache"}
         with Popen(cmd, stdout=PIPE, stderr=STDOUT, env=env, cwd=buildog.parent, text=True) as proc:
@@ -27,6 +29,8 @@ def build_package(basedir, code, tag, arch, dsc, buildog, progress):
                 fp.write(line)
                 if progress: print(line, end="")
             proc.wait()
+
+    return buildog
 
 def get_build_needing(basedir, code):
     out = check_output(["reprepro", "build-needing", code, "any"], cwd=basedir, text=True)
@@ -44,14 +48,12 @@ def build_suite(basedir, code, tag, failed, progress):
         rmtree(buildir, ignore_errors=True)
         buildir.mkdir()
 
-        changes = buildir / f"{name}_{vers}{tag}_{arch}.changes"
-        buildog = changes.with_suffix(".build")
-
         build_time = datetime.now(timezone.utc)
-        build_package(basedir, code, tag, arch, dsc, buildog, progress)
+        buildog = build_package(basedir, code, tag, arch, dsc, buildir, progress)
         done += 1
 
         if buildog.exists():
+            changes = buildog.with_suffix(".changes")
             if changes.exists():
                 run(["changestool", changes, "add", buildog], cwd=basedir)
                 print("| Including:", changes.name)
