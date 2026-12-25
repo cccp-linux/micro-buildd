@@ -83,6 +83,6 @@ def build(basedir, progress):
 
     temps = sorted((basedir / "logs").glob("*.build"),
         key=lambda p: p.stat().st_mtime, reverse=True)
-    for temp in temps[100:]: temp.unlink()
+    for temp in temps[1000:]: temp.unlink()
 
     if done: print("* DONE")
